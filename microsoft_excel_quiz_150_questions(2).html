@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microsoft Excel Quiz — 150 Questions</title>
+  <style>
+    /* ==========================================================================
+       1. RESET & VIEWPORT
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #371654 0%, #1d0933 65%, #130522 100%);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    #quiz-screen {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Overlays & Modals strictly isolated from main layout flow */
+    .overlay-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(14, 5, 26, 0.94);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .overlay-layer.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER BAR
+       ========================================================================== */
+    header.top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .header-left,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #btn-menu {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    #btn-menu:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    #counter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #streak-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #e86f1c;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.15s ease;
+    }
+
+    #streak-pill.bump {
+      transform: scale(1.12);
+    }
+
+    #mode-badge {
+      display: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.28);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    #mode-badge.visible {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    #btn-finish {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    #btn-finish:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    #score-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #facc15;
+      color: #1b1528;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform 0.15s ease;
+    }
+
+    #score-pill.bump {
+      transform: scale(1.12);
+    }
+
+    /* ==========================================================================
+       3. CENTER QUESTION STAGE
+       ========================================================================== */
+    main.question-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px;
+      min-height: 0;
+    }
+
+    .question-card {
+      max-width: 820px;
+      width: 100%;
+      background: rgba(18, 6, 32, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 34px 42px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #q-orig-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 0.03em;
+    }
+
+    #question-text {
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 600;
+      line-height: 1.45;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       4. BOTTOM 4 ANSWER CARDS
+       ========================================================================== */
+    section.options-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto 44px;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    button.option-card {
+      position: relative;
+      min-height: 155px;
+      border: none;
+      border-radius: 12px;
+      padding: 20px 16px;
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(15px, 1.3vw, 18px);
+      font-weight: 600;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button.option-card[data-index="0"] {
+      background: #e5a024;
+      box-shadow: 0 6px 0 #b37812;
+    }
+
+    button.option-card[data-index="1"] {
+      background: #d9536f;
+      box-shadow: 0 6px 0 #a3364d;
+    }
+
+    button.option-card[data-index="2"] {
+      background: #2c71a8;
+      box-shadow: 0 6px 0 #1d4e75;
+    }
+
+    button.option-card[data-index="3"] {
+      background: #8d3b85;
+      box-shadow: 0 6px 0 #63245d;
+    }
+
+    button.option-card:not(:disabled):hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    button.option-card:not(:disabled):active {
+      transform: translateY(2px);
+    }
+
+    button.option-card:disabled {
+      cursor: default;
+    }
+
+    .key-hint {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.6;
+    }
+
+    button.option-card.correct {
+      background: #22c55e !important;
+      box-shadow: 0 6px 0 #15803d, 0 0 24px rgba(34, 197, 94, 0.45) !important;
+      transform: translateY(-2px);
+      opacity: 1 !important;
+    }
+
+    button.option-card.wrong {
+      background: #ef4444 !important;
+      box-shadow: 0 6px 0 #b91c1c !important;
+      opacity: 1 !important;
+    }
+
+    button.option-card.dimmed {
+      opacity: 0.35;
+    }
+
+    /* ==========================================================================
+       5. MODAL & OVERLAY BOXES (FINISH, RESULTS, MENU)
+       ========================================================================== */
+    .dialog-box {
+      width: 100%;
+      max-width: 460px;
+      background: #220d3b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .results-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: #220d3b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .menu-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      background: #220d3b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .icon-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-close:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stats-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-card .val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #facc15;
+    }
+
+    .stat-card .val.green { color: #4ade80; }
+    .stat-card .val.red { color: #f87171; }
+    .stat-card .val.neutral { color: #e2e8f0; }
+
+    .stat-card .lbl {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 3px;
+    }
+
+    .note-text {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #facc15;
+      color: #1b1528;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-mistakes {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #d9536f, #e86f1c);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn-mistakes:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-mistakes:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Menu Actions Grid */
+    .menu-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .menu-actions .full-span {
+      grid-column: 1 / -1;
+    }
+
+    /* Question Navigator Grid */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+      max-height: 300px;
+    }
+
+    .nav-item {
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-item.current {
+      outline: 2px solid #facc15;
+    }
+
+    .nav-item.correct {
+      background: #22c55e;
+      border-color: #16a34a;
+    }
+
+    .nav-item.wrong {
+      background: #ef4444;
+      border-color: #dc2626;
+    }
+
+    /* Scrollable Session Review List */
+    .review-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 12px;
+    }
+
+    .review-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      min-height: 120px;
+    }
+
+    .review-card {
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 4px solid #22c55e;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .review-card.is-wrong {
+      border-left-color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .review-card .rq {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .review-card .ra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .review-card .user-wrong {
+      color: #fca5a5;
+    }
+
+    .review-card .user-ok {
+      color: #86efac;
+    }
+
+    .review-card .right-ans {
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       6. RESPONSIVE BREAKPOINT (<= 768px)
+       ========================================================================== */
+    @media (max-width: 768px) {
+      header.top-bar {
+        padding: 12px 14px;
+      }
+
+      main.question-stage {
+        padding: 10px 14px;
+      }
+
+      .question-card {
+        padding: 22px 18px;
+      }
+
+      section.options-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+        padding: 0 14px;
+      }
+
+      button.option-card {
+        min-height: 112px;
+        padding: 16px 12px;
+      }
+
+      .nav-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+
+      .stats-grid-6 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .menu-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- MAIN QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <header class="top-bar">
+      <div class="header-left">
+        <button id="btn-menu" type="button" title="Menu & Question Navigator">✕</button>
+        <div id="counter-pill">1/150</div>
+        <div id="streak-pill">🔥 0</div>
+        <div id="mode-badge">Mistakes Mode</div>
+      </div>
+      <div class="header-right">
+        <button id="btn-finish" type="button">Finish</button>
+        <div id="score-pill">0</div>
+      </div>
+    </header>
+
+    <main class="question-stage" id="question-stage">
+      <div class="question-card">
+        <div id="q-orig-num">Question #1</div>
+        <div id="question-text">Loading...</div>
+      </div>
+    </main>
+
+    <section class="options-grid" id="options-grid">
+      <button class="option-card" data-index="0" type="button"></button>
+      <button class="option-card" data-index="1" type="button"></button>
+      <button class="option-card" data-index="2" type="button"></button>
+      <button class="option-card" data-index="3" type="button"></button>
+    </section>
+  </div>
+
+  <!-- FINISH CONFIRMATION MODAL -->
+  <div class="overlay-layer" id="finish-modal">
+    <div class="dialog-box">
+      <h2 style="font-size: 20px; font-weight: 800;">Finish Current Session?</h2>
+      <div class="stats-grid-4">
+        <div class="stat-card">
+          <div class="val neutral" id="fin-answered">0</div>
+          <div class="lbl">Answered</div>
+        </div>
+        <div class="stat-card">
+          <div class="val green" id="fin-correct">0</div>
+          <div class="lbl">Correct</div>
+        </div>
+        <div class="stat-card">
+          <div class="val red" id="fin-wrong">0</div>
+          <div class="lbl">Wrong</div>
+        </div>
+        <div class="stat-card">
+          <div class="val neutral" id="fin-unanswered">150</div>
+          <div class="lbl">Unanswered</div>
+        </div>
+      </div>
+      <p class="note-text">
+        Unanswered questions are <strong>NOT</strong> counted as mistakes. Only questions answered incorrectly will be saved for <em>Retry Wrong Questions Only</em>.
+      </p>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-continue-quiz" type="button">Continue Quiz</button>
+        <button class="btn-primary" id="btn-finish-now" type="button">Finish Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN OVERLAY -->
+  <div class="overlay-layer" id="results-screen">
+    <div class="results-box">
+      <div style="text-align: center;">
+        <h2 style="font-size: 24px; font-weight: 800;">Session Complete!</h2>
+      </div>
+
+      <div class="stats-grid-6">
+        <div class="stat-card">
+          <div class="val" id="res-score">0</div>
+          <div class="lbl">Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="val" id="res-accuracy">0%</div>
+          <div class="lbl">Accuracy %</div>
+        </div>
+        <div class="stat-card">
+          <div class="val green" id="res-correct">0</div>
+          <div class="lbl">Correct</div>
+        </div>
+        <div class="stat-card">
+          <div class="val red" id="res-wrong">0</div>
+          <div class="lbl">Wrong</div>
+        </div>
+        <div class="stat-card">
+          <div class="val neutral" id="res-unanswered">0</div>
+          <div class="lbl">Unanswered</div>
+        </div>
+        <div class="stat-card">
+          <div class="val" id="res-best-streak">0</div>
+          <div class="lbl">Best Streak</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-mistakes" id="btn-retry-wrong-results" type="button">Retry Wrong Questions Only (0)</button>
+        <button class="btn-primary" id="btn-start-full-results" type="button">Start Full Quiz (150 Questions)</button>
+      </div>
+
+      <div class="review-section-title" id="review-header">Session Review (0 Answered)</div>
+      <div class="review-scroll" id="review-list"></div>
+    </div>
+  </div>
+
+  <!-- MENU & NAVIGATOR MODAL -->
+  <div class="overlay-layer" id="menu-modal">
+    <div class="menu-box">
+      <div class="modal-head">
+        <h2>Quiz Menu &amp; Navigator</h2>
+        <button class="icon-close" id="btn-close-menu" type="button">✕</button>
+      </div>
+
+      <div class="menu-actions">
+        <button class="btn-primary" id="btn-menu-resume" type="button">Resume</button>
+        <button class="btn-secondary" id="btn-menu-finish" type="button">Finish Current Session</button>
+        <button class="btn-mistakes full-span" id="btn-menu-retry-prev" type="button">Retry Previous Session Mistakes (0)</button>
+        <button class="btn-secondary" id="btn-menu-restart" type="button">Restart Full Quiz (150)</button>
+        <button class="btn-secondary" id="btn-menu-shuffle" type="button">Shuffle Order</button>
+      </div>
+
+      <div style="font-size: 13px; color: rgba(255,255,255,0.72); display: flex; justify-content: space-between;">
+        <span>Jump to Question:</span>
+        <span>Green = Correct | Red = Wrong</span>
+      </div>
+
+      <div class="nav-grid" id="nav-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       COMPLETE DATASET OF ALL 150 MICROSOFT EXCEL QUESTIONS (0-INDEXED `a`)
+       ========================================================================== */
+    const QUESTIONS = [
+      { id: 1, q: "Which function sums values using one condition?", options: ["COUNTIF", "AVERAGE", "SUMIF", "SUMIFS"], a: 2 },
+      { id: 2, q: "Which function adds values in A1:A10?", options: ["=TOTAL(A1:A10)", "=PLUS(A1:A10)", "=SUM(A1:A10)", "=ADD(A1:A10)"], a: 2 },
+      { id: 3, q: "Which function removes extra spaces from text?", options: ["CLEANUP", "SPACE", "REMOVE", "TRIM"], a: 3 },
+      { id: 4, q: "Which error indicates an invalid cell reference?", options: ["#REF!", "#N/A", "#DIV/0!", "#NULL!"], a: 0 },
+      { id: 5, q: "Which validation type creates a drop-down list?", options: ["Whole Number", "List", "Custom only", "Date"], a: 1 },
+      { id: 6, q: "Which function sums values using multiple conditions?", options: ["SUMIFS", "SUBTOTAL", "COUNTIFS", "SUMIF"], a: 0 },
+      { id: 7, q: "What does conditional formatting change based on rules?", options: ["Formula syntax", "Cell appearance", "Stored values", "File extension"], a: 1 },
+      { id: 8, q: "Which chart is best for comparing categories?", options: ["Scatter chart", "Radar only", "Surface only", "Column chart"], a: 3 },
+      { id: 9, q: "What does Goal Seek determine?", options: ["All duplicate rows", "A chart title", "A validation list", "The input needed to reach a target result"], a: 3 },
+      { id: 10, q: "In =IF(A1>=60,\"Pass\",\"Fail\"), what is returned when A1 is 75?", options: ["TRUE only", "Fail", "60", "Pass"], a: 3 },
+      { id: 11, q: "Which function returns one value when a condition is true and another when it is false?", options: ["SUM", "ROUND", "MATCH", "IF"], a: 3 },
+      { id: 12, q: "What does filtering do?", options: ["Renames columns", "Deletes unmatched records", "Temporarily displays records meeting criteria", "Changes formulas"], a: 2 },
+      { id: 13, q: "What is a structured reference?", options: ["A formula reference using table and column names", "A link to a website", "A locked cell only", "A chart title"], a: 0 },
+      { id: 14, q: "Which chart best shows a trend over time?", options: ["Pie chart", "Treemap only", "Line chart", "Doughnut only"], a: 2 },
+      { id: 15, q: "Which function searches the first column and returns a value from another column?", options: ["PMT", "COUNTIF", "VLOOKUP", "HLOOKUP"], a: 2 },
+      { id: 16, q: "Which PivotTable area contains categories displayed down the left side?", options: ["Rows", "Filters", "Columns only", "Values"], a: 0 },
+      { id: 17, q: "How many changing input cells does Goal Seek adjust at one time?", options: ["Ten", "One", "Two", "Unlimited"], a: 1 },
+      { id: 18, q: "Which function converts text to uppercase?", options: ["CAPITAL", "UPPER", "LOWER", "PROPER"], a: 1 },
+      { id: 19, q: "Which cell address refers to column C and row 7?", options: ["C7", "C:7", "7C", "R7C"], a: 0 },
+      { id: 20, q: "Which rule highlights values above a threshold?", options: ["Duplicate Values only", "Clear Rules", "Text that Contains only", "Greater Than"], a: 3 },
+      { id: 21, q: "Which function searches horizontally across the top row?", options: ["XLOOKUP", "HLOOKUP", "VLOOKUP", "FILTER"], a: 1 },
+      { id: 22, q: "Which tool removes duplicate rows from a dataset?", options: ["Chart Styles", "Scenario Manager", "Goal Seek", "Remove Duplicates"], a: 3 },
+      { id: 23, q: "What does sorting change?", options: ["The file type", "The workbook password", "The formulas into values", "The order of records"], a: 3 },
+      { id: 24, q: "What is Data Validation used for?", options: ["Encrypting files", "Creating PivotTables", "Restricting or guiding data entry", "Printing charts"], a: 2 },
+      { id: 25, q: "Which symbol starts a formula in Excel?", options: ["+", "=", "#", "@"], a: 1 },
+      { id: 26, q: "Which error means division by zero?", options: ["#N/A", "#REF!", "#NAME?", "#DIV/0!"], a: 3 },
+      { id: 27, q: "What is the main purpose of a PivotTable?", options: ["Write macros only", "Protect cells", "Summarize and analyze data", "Convert files"], a: 2 },
+      { id: 28, q: "Which function removes nonprintable characters?", options: ["UPPER", "TRIM only", "VALUE", "CLEAN"], a: 3 },
+      { id: 29, q: "Which function returns the arithmetic mean?", options: ["AVERAGE", "AVGONLY", "MEAN", "MID"], a: 0 },
+      { id: 30, q: "What shortcut commonly creates an Excel Table from a range?", options: ["Ctrl+Q only", "Ctrl+T", "Ctrl+H", "Ctrl+P"], a: 1 },
+      { id: 31, q: "Which function returns the smallest value?", options: ["MIN", "MAX", "LOW", "SMALLCOUNT"], a: 0 },
+      { id: 32, q: "What is a multi-level sort?", options: ["Filtering blank cells only", "Sorting one cell only", "Sorting by two or more keys", "Creating subtotals"], a: 2 },
+      { id: 33, q: "Which function counts records meeting several conditions?", options: ["AVERAGEIF", "SUMIFS", "COUNTIFS", "COUNTIF"], a: 2 },
+      { id: 34, q: "Which error often indicates an unrecognized function or name?", options: ["#NAME?", "####", "#NUM!", "#REF!"], a: 0 },
+      { id: 35, q: "Which function is TRUE only when all conditions are TRUE?", options: ["NOT", "AND", "IFERROR", "OR"], a: 1 },
+      { id: 36, q: "Which function capitalizes the first letter of each word?", options: ["TITLECASEONLY", "PROPER", "UPPER", "LOWER"], a: 1 },
+      { id: 37, q: "What does Freeze Top Row do?", options: ["Keeps the first row visible while scrolling", "Prints the first row only", "Hides the first row", "Locks formulas permanently"], a: 0 },
+      { id: 38, q: "What does the Total Row provide?", options: ["A password", "A data validation list", "A lookup dialog", "Quick aggregate calculations"], a: 3 },
+      { id: 39, q: "What does an Input Message do?", options: ["Creates a chart", "Shows guidance when the cell is selected", "Deletes invalid data", "Sorts the table"], a: 1 },
+      { id: 40, q: "Which function counts cells meeting one condition?", options: ["COUNTIF", "COUNT", "SUMIF", "COUNTA"], a: 0 },
+      { id: 41, q: "Which function is TRUE when at least one condition is TRUE?", options: ["NOT", "OR", "AND", "COUNT"], a: 1 },
+      { id: 42, q: "Which modern function can search left or right directly?", options: ["SUBTOTAL", "XLOOKUP", "VLOOKUP only", "HLOOKUP only"], a: 1 },
+      { id: 43, q: "Which reference locks only the row?", options: ["$A$1", "A$1", "A1", "$A1"], a: 1 },
+      { id: 44, q: "Which feature splits one column using a delimiter?", options: ["Consolidate only", "Text to Columns", "Watch Window", "Subtotal"], a: 1 },
+      { id: 45, q: "What do Data Bars show?", options: ["Workbook size", "Relative magnitude of values", "Sheet count", "Formula length"], a: 1 },
+      { id: 46, q: "Which command keeps headings visible while scrolling?", options: ["New Window", "Split Text", "Freeze Panes", "Protect Workbook"], a: 2 },
+      { id: 47, q: "Which function returns the largest value?", options: ["COUNT", "MIN", "LARGECOUNT", "MAX"], a: 3 },
+      { id: 48, q: "Which reference remains unchanged when copied?", options: ["$A1", "A$1", "A1", "$A$1"], a: 3 },
+      { id: 49, q: "Which chart shows parts of a whole for a small number of categories?", options: ["Histogram only", "Pie chart", "Scatter chart", "Stock chart"], a: 1 },
+      { id: 50, q: "What does a one-variable Data Table show?", options: ["Duplicate records", "Results for many values of one input", "Only text formats", "One result for no inputs"], a: 1 },
+      { id: 51, q: "Which chart studies the relationship between two numeric variables?", options: ["Scatter chart", "Pie chart", "Doughnut chart", "Area chart only"], a: 0 },
+      { id: 52, q: "What does Scenario Manager store?", options: ["Only chart images", "Different sets of input values", "Only comments", "Only passwords"], a: 1 },
+      { id: 53, q: "What happens to an Excel Table when data is entered directly below it?", options: ["It usually expands automatically", "It is deleted", "It becomes a chart", "It closes the workbook"], a: 0 },
+      { id: 54, q: "What does =LEFT(\"Excel\",2) return?", options: ["Ex", "el", "Excel", "xc"], a: 0 },
+      { id: 55, q: "What do Color Scales use?", options: ["Color gradients representing value ranges", "Only comments", "Only fonts", "Only borders"], a: 0 },
+      { id: 56, q: "Which order sorts numbers from smallest to largest?", options: ["Random", "Ascending", "Custom only", "Descending"], a: 1 },
+      { id: 57, q: "What does an Error Alert do?", options: ["Renames the sheet", "Changes a chart type", "Warns or blocks invalid entry", "Calculates a sum"], a: 2 },
+      { id: 58, q: "What should be done after the source data changes?", options: ["Rename all fields", "Delete the workbook", "Refresh the PivotTable", "Convert to PDF"], a: 2 },
+      { id: 59, q: "What does MATCH normally return?", options: ["The relative position", "A chart", "The sum", "The cell format"], a: 0 },
+      { id: 60, q: "Which area usually contains Sum, Count, or Average calculations?", options: ["Columns", "Filters", "Rows", "Values"], a: 3 },
+      { id: 61, q: "What do Icon Sets add?", options: ["Worksheets", "Formulas", "Symbols based on value thresholds", "Passwords"], a: 2 },
+      { id: 62, q: "What does Protect Sheet primarily control?", options: ["File extension", "Internet access", "Allowed editing actions", "Chart type"], a: 2 },
+      { id: 63, q: "What does =RIGHT(\"Report\",3) return?", options: ["ort", "Rep", "Report", "por"], a: 0 },
+      { id: 64, q: "Why convert numeric text to numbers?", options: ["To create comments", "To protect the workbook", "To enable reliable calculations and sorting", "To add colors"], a: 2 },
+      { id: 65, q: "Which formula gives \"Bonus\" when sales in B2 are at least 100000?", options: ["=SUMIF(B2,\"Bonus\")", "=IF(B2<100000,\"Bonus\",\"No bonus\")", "=AND(B2,\"Bonus\")", "=IF(B2>=100000,\"Bonus\",\"No bonus\")"], a: 3 },
+      { id: 66, q: "What does LEN return?", options: ["Number of words", "Cell width", "Number of rows", "Number of characters"], a: 3 },
+      { id: 67, q: "Which alert style blocks invalid data most strictly?", options: ["Information", "Circle Invalid Data", "Stop", "Warning"], a: 2 },
+      { id: 68, q: "Why are INDEX and MATCH often combined?", options: ["To draw charts", "To protect sheets", "To create a flexible lookup", "To validate dates"], a: 2 },
+      { id: 69, q: "Before sorting a table, what should usually be selected?", options: ["Only the title", "The entire data range or a cell inside it", "The status bar", "Only one unrelated cell"], a: 1 },
+      { id: 70, q: "What does a two-variable Data Table analyze?", options: ["Combinations of two input values", "Two chart titles", "Two worksheets only", "Two passwords"], a: 0 },
+      { id: 71, q: "Which reference locks only the column?", options: ["$A$1", "$A1", "A1", "A$1"], a: 1 },
+      { id: 72, q: "Does conditional formatting normally change the underlying value?", options: ["Only for dates", "Only for text", "Yes", "No"], a: 3 },
+      { id: 73, q: "Which feature extracts records to another range using a criteria range?", options: ["Data Validation", "Goal Seek", "Freeze Panes", "Advanced Filter"], a: 3 },
+      { id: 74, q: "What does COUNT count?", options: ["Cells containing numbers", "Only text cells", "Blank cells", "All nonempty cells"], a: 0 },
+      { id: 75, q: "Which view helps define how a worksheet prints on pages?", options: ["Page Break Preview", "Reading Mode", "Normal only", "Formula View"], a: 0 },
+      { id: 76, q: "Which function calculates a periodic loan payment?", options: ["MATCH", "SUMIF", "PMT", "NPV only"], a: 2 },
+      { id: 77, q: "Which feature can combine and transform data from multiple sources?", options: ["Power Query", "Format Painter", "WordArt", "Goal Seek"], a: 0 },
+      { id: 78, q: "Why is a table name useful in formulas?", options: ["It makes references clearer and expandable", "It removes all formulas", "It converts numbers to text", "It disables filtering"], a: 0 },
+      { id: 79, q: "What does the fill handle primarily do?", options: ["Protects a workbook", "Copies formulas or continues a series", "Creates a chart only", "Deletes a worksheet"], a: 1 },
+      { id: 80, q: "What does INDEX return?", options: ["A sorted table", "A value at a specified row and column", "Only a column letter", "Only a row number"], a: 1 },
+      { id: 81, q: "What is a combo chart?", options: ["A chart without data", "A chart combining two chart types", "A table and password", "Two workbooks merged"], a: 1 },
+      { id: 82, q: "What does COUNTA count?", options: ["Nonempty cells", "Only numeric cells", "Only formulas with errors", "Only blank cells"], a: 0 },
+      { id: 83, q: "What does a slicer provide?", options: ["A print preview", "A formula editor", "A password manager", "Visual buttons for filtering"], a: 3 },
+      { id: 84, q: "Why use a secondary axis?", options: ["To filter rows", "To delete a series", "To plot series with very different scales", "To hide all labels"], a: 2 },
+      { id: 85, q: "Which function is commonly used by a Table Total Row?", options: ["PMT", "XLOOKUP", "SUBTOTAL", "TEXTJOIN"], a: 2 },
+      { id: 86, q: "What is a PivotChart linked to?", options: ["A Word document", "A password", "A macro only", "A PivotTable"], a: 3 },
+      { id: 87, q: "What does NOT(TRUE) return?", options: ["Blank", "1", "TRUE", "FALSE"], a: 3 },
+      { id: 88, q: "Which validation setting limits entries to integers?", options: ["Text Length", "Whole Number", "List", "Decimal"], a: 1 },
+      { id: 89, q: "Which function averages values meeting several conditions?", options: ["AVERAGEIF", "SUMIFS", "AVERAGEIFS", "COUNTIFS"], a: 2 },
+      { id: 90, q: "Which function averages values meeting one condition?", options: ["AVGIFONLY", "AVERAGEIFS", "AVERAGEIF", "COUNTIF"], a: 2 },
+      { id: 91, q: "If a text field is placed in Values, which summary is commonly used?", options: ["Average", "Count", "Sum", "Product"], a: 1 },
+      { id: 92, q: "Which function joins text strings using a chosen delimiter in modern Excel?", options: ["JOINTEXTONLY", "MERGE", "SUMTEXT", "TEXTJOIN"], a: 3 },
+      { id: 93, q: "Which setting restricts the number of characters entered?", options: ["Date", "Time", "Decimal", "Text Length"], a: 3 },
+      { id: 94, q: "Which feature is automatically added to table headers?", options: ["Scenario buttons", "Goal Seek results", "Page numbers", "Filter buttons"], a: 3 },
+      { id: 95, q: "What identifies data series by color or pattern?", options: ["Name box", "Gridline", "Formula bar", "Legend"], a: 3 },
+      { id: 96, q: "Which formula rounds A1 to two decimal places?", options: ["=DECIMAL(A1,2)", "=TRUNC(A1,2)", "=ROUND(A1)", "=ROUND(A1,2)"], a: 3 },
+      { id: 97, q: "Which XLOOKUP argument specifies what to return if no match exists?", options: ["lookup_array", "if_not_found", "return_array", "search_mode only"], a: 1 },
+      { id: 98, q: "Revenue is generally calculated as what?", options: ["Price divided by quantity", "Fixed cost minus quantity", "Profit plus tax only", "Price multiplied by quantity"], a: 3 },
+      { id: 99, q: "Which function returns the current date without the time?", options: ["NOW", "CURRENT", "DATEVALUEONLY", "TODAY"], a: 3 },
+      { id: 100, q: "What does =MOD(17,5) return?", options: ["3", "2", "12", "5"], a: 1 },
+      { id: 101, q: "Which function returns unique values from a range?", options: ["FILTER", "REMOVE.DUPLICATES formula", "UNIQUE", "DISTINCTONLY"], a: 2 },
+      { id: 102, q: "Which function converts numeric text to a number?", options: ["PROPER", "TEXT", "LEN", "VALUE"], a: 3 },
+      { id: 103, q: "What does Ctrl+S do?", options: ["Save the workbook", "Select a chart", "Split a column", "Sort the data"], a: 0 },
+      { id: 104, q: "Which function dynamically sorts an array in modern Excel?", options: ["ARRANGE", "SORT", "RANKONLY", "ORDER"], a: 1 },
+      { id: 105, q: "Which manager edits rule priority?", options: ["Chart Manager", "Conditional Formatting Rules Manager", "Name Manager", "Scenario Manager"], a: 1 },
+      { id: 106, q: "Which criterion counts values greater than 100?", options: ["\">100\"", "\">=0\"", "\"=100\"", "\"<100\""], a: 0 },
+      { id: 107, q: "What does [@Sales] refer to inside an Excel Table formula?", options: ["The table title", "Sales in the current row", "An external workbook", "The whole Sales column"], a: 1 },
+      { id: 108, q: "Which formula counts \"IT\" in A2:A20?", options: ["=COUNTIF(A2:A20,\"IT\")", "=SUMIF(A2:A20,\"IT\")", "=COUNT(A2:A20,\"IT\")", "=COUNTIFS(\"IT\",A2:A20)"], a: 0 },
+      { id: 109, q: "What does Ctrl+Z do?", options: ["Redo", "Print", "Save", "Undo the last action"], a: 3 },
+      { id: 110, q: "Can a custom validation rule use a formula?", options: ["Yes", "Only in PivotTables", "No", "Only in charts"], a: 0 },
+      { id: 111, q: "What is the result of =20/4+3?", options: ["23", "7", "5", "8"], a: 3 },
+      { id: 112, q: "What is a blank row inside a dataset likely to disrupt?", options: ["Range detection for sorting and analysis", "Workbook encryption", "Font installation", "Chart colors only"], a: 0 },
+      { id: 113, q: "In VLOOKUP, which final argument requests an exact match?", options: ["FALSE or 0", "TRUE or 1", "-1", "Blank only"], a: 0 },
+      { id: 114, q: "Which operator performs exponentiation?", options: ["^", "%", "/", "*"], a: 0 },
+      { id: 115, q: "What does Stop If True do?", options: ["Prevents lower-priority rules from applying", "Stops calculation", "Closes Excel", "Deletes the cell"], a: 0 },
+      { id: 116, q: "Which feature groups dates into months, quarters, or years?", options: ["Validate", "Trace", "Group", "Merge"], a: 2 },
+      { id: 117, q: "A nested IF is mainly used to do what?", options: ["Sort rows", "Create a PivotTable", "Test several ordered conditions", "Lock cells"], a: 2 },
+      { id: 118, q: "What displays exact values near data points?", options: ["Axis titles only", "Sheet tabs", "Filters only", "Data labels"], a: 3 },
+      { id: 119, q: "What monthly rate should be used for an 18 percent annual rate?", options: ["18%/12", "18%+12", "18%*12", "12%/18"], a: 0 },
+      { id: 120, q: "Which function can replace an error with a custom value?", options: ["IFERROR", "ISBLANK", "ERRORIF", "COUNTIF"], a: 0 },
+      { id: 121, q: "What does =ABS(-12) return?", options: ["144", "0", "12", "-12"], a: 2 },
+      { id: 122, q: "Which function returns rows that satisfy a condition in dynamic-array Excel?", options: ["PMT", "FILTER", "SORT only", "MATCH"], a: 1 },
+      { id: 123, q: "Profit is generally calculated as what?", options: ["Revenue plus costs", "Costs divided by revenue", "Revenue minus total costs", "Price multiplied by tax only"], a: 2 },
+      { id: 124, q: "Why avoid merged cells inside a data table?", options: ["They interfere with sorting and filtering", "They prevent saving", "They always delete data", "They increase formulas"], a: 0 },
+      { id: 125, q: "What does Show Values As percentage of grand total do?", options: ["Sorts alphabetically only", "Changes source data", "Deletes totals", "Displays each value as a share of the total"], a: 3 },
+      { id: 126, q: "Which command repeats the header row on every printed page?", options: ["Name Manager", "Freeze Panes", "Print Titles", "Data Validation"], a: 2 },
+      { id: 127, q: "Can one workbook contain multiple named Excel Tables?", options: ["No", "Only one per workbook", "Only in CSV files", "Yes"], a: 3 },
+      { id: 128, q: "A formula-based rule must evaluate to what for formatting to apply?", options: ["TRUE", "A text length only", "A chart", "A worksheet name"], a: 0 },
+      { id: 129, q: "Which chart can emphasize cumulative totals over time?", options: ["Scatter chart", "Radar only", "Pie chart", "Area chart"], a: 3 },
+      { id: 130, q: "At the break-even point, profit equals what?", options: ["100%", "0", "Revenue", "Fixed cost"], a: 1 },
+      { id: 131, q: "Which wildcard represents any sequence of characters in criteria?", options: ["#", "?", "*", "&"], a: 2 },
+      { id: 132, q: "Which file extension is standard for a modern Excel workbook?", options: [".docx", ".txt", ".pptx", ".xlsx"], a: 3 },
+      { id: 133, q: "Which function extracts the year from a valid date?", options: ["DAY", "MONTH", "DATE", "YEAR"], a: 3 },
+      { id: 134, q: "Which error commonly appears when a lookup value is not found?", options: ["#N/A", "#NUM! only", "####", "#DIV/0!"], a: 0 },
+      { id: 135, q: "Which formula calculates 15 percent of A1?", options: ["=A1/15", "=A1+15", "=A1*15%", "=15/A1"], a: 2 },
+      { id: 136, q: "Why should source data have unique field headers?", options: ["To enable passwords", "So PivotTable fields are identified clearly", "To draw shapes", "To change font color"], a: 1 },
+      { id: 137, q: "Which formula formats date A1 as text such as 28.11.2026?", options: ["=YEAR(A1,\"dd.mm.yyyy\")", "=DATE(A1,\"dd.mm.yyyy\")", "=TEXT(A1,\"dd.mm.yyyy\")", "=FORMAT(A1)"], a: 2 },
+      { id: 138, q: "What does #### usually mean in a cell?", options: ["The sheet is filtered", "The workbook is empty", "The formula is protected", "The column is too narrow"], a: 3 },
+      { id: 139, q: "Which command marks existing values that violate validation rules?", options: ["Trace Precedents", "Circle Invalid Data", "Goal Seek", "Remove Duplicates"], a: 1 },
+      { id: 140, q: "Why use named ranges?", options: ["To increase file size", "To make formulas easier to read and maintain", "To disable calculations", "To delete formulas"], a: 1 },
+      { id: 141, q: "Which command permanently removes repeated records from a selected range?", options: ["Sort", "Filter", "Remove Duplicates", "Freeze Panes"], a: 2 },
+      { id: 142, q: "What should each dataset column normally contain?", options: ["Different units without labels", "Several unrelated fields", "Merged titles in every row", "One consistent field"], a: 3 },
+      { id: 143, q: "Does applying a standard filter permanently delete hidden rows?", options: ["No", "Only blank rows", "Only numeric rows", "Yes"], a: 0 },
+      { id: 144, q: "What should a clear chart title describe?", options: ["The measure and context", "The cell password", "The Excel version only", "The file path"], a: 0 },
+      { id: 145, q: "If Ignore blank is enabled, what is usually allowed?", options: ["Only zero", "Only dates", "Only text", "A blank cell"], a: 3 },
+      { id: 146, q: "What is returned by =OR(3>9,4=4)?", options: ["FALSE", "4", "TRUE", "3"], a: 2 },
+      { id: 147, q: "In SUMIFS, which argument comes first?", options: ["The sum range", "The first criterion", "The worksheet name", "The result cell"], a: 0 },
+      { id: 148, q: "Which table option visually alternates row colors?", options: ["Header Row", "Banded Rows", "First Column", "Slicer only"], a: 1 },
+      { id: 149, q: "What is returned by =AND(5>2,8<10)?", options: ["FALSE", "5", "8", "TRUE"], a: 3 },
+      { id: 150, q: "Which rule can identify repeated entries?", options: ["Data Bars only", "Above Average only", "Duplicate Values", "Top 10 only"], a: 2 }
+    ];
+
+    /* ==========================================================================
+       STATE & PERSISTENCE
+       ========================================================================== */
+    const PREV_MISTAKES_KEY = "excel_quiz_prev_mistakes";
+    const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+    let session = {
+      indices: QUESTIONS.map((_, i) => i), // indices into QUESTIONS
+      currentIdx: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      answers: {}, // { [questionId]: { selected: number, isCorrect: boolean } }
+      mistakesMode: false,
+      locked: false
+    };
+
+    let autoAdvanceTimer = null;
+
+    function loadPrevMistakes() {
+      try {
+        const raw = localStorage.getItem(PREV_MISTAKES_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((id) => Number.isInteger(id) && id >= 1 && id <= QUESTIONS.length);
+        }
+      } catch (e) {
+        console.warn("Storage read error:", e);
+      }
+      return [];
+    }
+
+    function savePrevMistakes(wrongIds) {
+      try {
+        localStorage.setItem(PREV_MISTAKES_KEY, JSON.stringify(wrongIds));
+      } catch (e) {
+        console.warn("Storage write error:", e);
+      }
+    }
+
+    /* ==========================================================================
+       DOM REFERENCES
+       ========================================================================== */
+    const counterPill = document.getElementById("counter-pill");
+    const streakPill = document.getElementById("streak-pill");
+    const modeBadge = document.getElementById("mode-badge");
+    const scorePill = document.getElementById("score-pill");
+
+    const questionStage = document.getElementById("question-stage");
+    const qOrigNum = document.getElementById("q-orig-num");
+    const questionText = document.getElementById("question-text");
+    const optionsGrid = document.getElementById("options-grid");
+    const optionButtons = Array.from(optionsGrid.querySelectorAll(".option-card"));
+
+    const finishModal = document.getElementById("finish-modal");
+    const resultsScreen = document.getElementById("results-screen");
+    const menuModal = document.getElementById("menu-modal");
+
+    /* ==========================================================================
+       SESSION STATS HELPER
+       ========================================================================== */
+    function computeSessionStats() {
+      const total = session.indices.length;
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+      const wrongIds = [];
+
+      session.indices.forEach((qIdx) => {
+        const qObj = QUESTIONS[qIdx];
+        const rec = session.answers[qObj.id];
+        if (rec) {
+          answered += 1;
+          if (rec.isCorrect) {
+            correct += 1;
+          } else {
+            wrong += 1;
+            wrongIds.push(qObj.id);
+          }
+        }
+      });
+
+      const unanswered = total - answered;
+      const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+      return { total, answered, correct, wrong, unanswered, accuracy, wrongIds };
+    }
+
+    /* ==========================================================================
+       RENDER QUESTION & HUD
+       ========================================================================== */
+    function updateHeader() {
+      const total = session.indices.length;
+      const pos = Math.min(session.currentIdx + 1, total);
+      counterPill.textContent = `${pos}/${total}`;
+      streakPill.textContent = `🔥 ${session.streak}`;
+      scorePill.textContent = session.score;
+      modeBadge.classList.toggle("visible", session.mistakesMode);
+    }
+
+    function renderQuestion() {
+      clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+      session.locked = false;
+
+      if (session.currentIdx >= session.indices.length) {
+        finishSession();
+        return;
+      }
+
+      updateHeader();
+
+      const qObj = QUESTIONS[session.indices[session.currentIdx]];
+      qOrigNum.textContent = `Question #${qObj.id}`;
+      questionText.textContent = qObj.q;
+
+      const existing = session.answers[qObj.id];
+
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = false;
+        btn.classList.remove("correct", "wrong", "dimmed");
+        btn.innerHTML = "";
+
+        const hint = document.createElement("span");
+        hint.className = "key-hint";
+        hint.textContent = String(idx + 1);
+        btn.appendChild(hint);
+
+        const label = document.createElement("span");
+        label.textContent = qObj.options[idx];
+        btn.appendChild(label);
+      });
+
+      if (existing) {
+        session.locked = true;
+        applyAnswerVisuals(qObj.a, existing.selected, false);
+      }
+    }
+
+    function applyAnswerVisuals(correctIdx, selectedIdx, bumpHud) {
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correctIdx) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIdx) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      if (bumpHud && selectedIdx === correctIdx) {
+        streakPill.classList.remove("bump");
+        scorePill.classList.remove("bump");
+        void streakPill.offsetWidth;
+        streakPill.classList.add("bump");
+        scorePill.classList.add("bump");
+      }
+    }
+
+    function selectAnswer(selectedIdx) {
+      if (session.locked) return;
+      session.locked = true;
+
+      const qObj = QUESTIONS[session.indices[session.currentIdx]];
+      const isCorrect = selectedIdx === qObj.a;
+
+      if (isCorrect) {
+        session.streak += 1;
+        if (session.streak > session.bestStreak) {
+          session.bestStreak = session.streak;
+        }
+        const streakBonus = Math.min(session.streak - 1, 5) * 60;
+        session.score += 600 + streakBonus;
+      } else {
+        session.streak = 0;
+      }
+
+      session.answers[qObj.id] = {
+        selected: selectedIdx,
+        isCorrect
+      };
+
+      updateHeader();
+      applyAnswerVisuals(qObj.a, selectedIdx, true);
+
+      autoAdvanceTimer = setTimeout(() => {
+        advanceQuestion();
+      }, 1100);
+    }
+
+    function advanceQuestion() {
+      clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+
+      if (session.currentIdx + 1 < session.indices.length) {
+        session.currentIdx += 1;
+        renderQuestion();
+      } else {
+        finishSession();
+      }
+    }
+
+    /* ==========================================================================
+       FINISH WORKFLOW & RESULTS SCREEN
+       ========================================================================== */
+    function openFinishModal() {
+      clearTimeout(autoAdvanceTimer);
+      const stats = computeSessionStats();
+      document.getElementById("fin-answered").textContent = stats.answered;
+      document.getElementById("fin-correct").textContent = stats.correct;
+      document.getElementById("fin-wrong").textContent = stats.wrong;
+      document.getElementById("fin-unanswered").textContent = stats.unanswered;
+      finishModal.classList.add("active");
+    }
+
+    function closeFinishModal() {
+      finishModal.classList.remove("active");
+    }
+
+    function finishSession() {
+      clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+      closeFinishModal();
+      closeMenuModal();
+
+      const stats = computeSessionStats();
+      savePrevMistakes(stats.wrongIds);
+
+      document.getElementById("res-score").textContent = session.score;
+      document.getElementById("res-accuracy").textContent = `${stats.accuracy}%`;
+      document.getElementById("res-correct").textContent = stats.correct;
+      document.getElementById("res-wrong").textContent = stats.wrong;
+      document.getElementById("res-unanswered").textContent = stats.unanswered;
+      document.getElementById("res-best-streak").textContent = session.bestStreak;
+
+      const retryBtn = document.getElementById("btn-retry-wrong-results");
+      retryBtn.textContent = `Retry Wrong Questions Only (${stats.wrong})`;
+      retryBtn.disabled = stats.wrong === 0;
+      retryBtn.onclick = () => {
+        if (stats.wrongIds.length > 0) {
+          startMistakesSession(stats.wrongIds);
+        }
+      };
+
+      // Render scrollable Session Review
+      document.getElementById("review-header").textContent = `Session Review (${stats.answered} Answered)`;
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+
+      if (stats.answered === 0) {
+        const empty = document.createElement("div");
+        empty.className = "note-text";
+        empty.style.textAlign = "center";
+        empty.style.padding = "16px";
+        empty.textContent = "No questions were answered in this session.";
+        reviewList.appendChild(empty);
+      } else {
+        session.indices.forEach((qIdx) => {
+          const qObj = QUESTIONS[qIdx];
+          const rec = session.answers[qObj.id];
+          if (!rec) return;
+
+          const card = document.createElement("div");
+          card.className = `review-card ${rec.isCorrect ? "" : "is-wrong"}`;
+
+          const qEl = document.createElement("div");
+          qEl.className = "rq";
+          qEl.textContent = `#${qObj.id}. ${qObj.q}`;
+          card.appendChild(qEl);
+
+          const ansRow = document.createElement("div");
+          ansRow.className = "ra";
+
+          const userSpan = document.createElement("span");
+          userSpan.className = rec.isCorrect ? "user-ok" : "user-wrong";
+          userSpan.textContent = `Your answer: ${OPTION_LETTERS[rec.selected]}) ${qObj.options[rec.selected]}`;
+          ansRow.appendChild(userSpan);
+
+          if (!rec.isCorrect) {
+            const rightSpan = document.createElement("span");
+            rightSpan.className = "right-ans";
+            rightSpan.textContent = `Correct: ${OPTION_LETTERS[qObj.a]}) ${qObj.options[qObj.a]}`;
+            ansRow.appendChild(rightSpan);
+          }
+
+          card.appendChild(ansRow);
+          reviewList.appendChild(card);
+        });
+      }
+
+      resultsScreen.classList.add("active");
+    }
+
+    function startFullQuiz(shuffle = false) {
+      clearTimeout(autoAdvanceTimer);
+      resultsScreen.classList.remove("active");
+      closeMenuModal();
+      closeFinishModal();
+
+      const arr = QUESTIONS.map((_, i) => i);
+      if (shuffle) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+
+      session = {
+        indices: arr,
+        currentIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        answers: {},
+        mistakesMode: false,
+        locked: false
+      };
+
+      renderQuestion();
+    }
+
+    function startMistakesSession(mistakeIds) {
+      const targetIndices = mistakeIds
+        .map((id) => QUESTIONS.findIndex((q) => q.id === id))
+        .filter((idx) => idx !== -1);
+
+      if (targetIndices.length === 0) return;
+
+      clearTimeout(autoAdvanceTimer);
+      resultsScreen.classList.remove("active");
+      closeMenuModal();
+      closeFinishModal();
+
+      session = {
+        indices: targetIndices,
+        currentIdx: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        answers: {},
+        mistakesMode: true,
+        locked: false
+      };
+
+      renderQuestion();
+    }
+
+    /* ==========================================================================
+       MENU MODAL & QUESTION NAVIGATOR
+       ========================================================================== */
+    function openMenuModal() {
+      clearTimeout(autoAdvanceTimer);
+      const prevIds = loadPrevMistakes();
+      const prevBtn = document.getElementById("btn-menu-retry-prev");
+      prevBtn.textContent = `Retry Previous Session Mistakes (${prevIds.length})`;
+      prevBtn.disabled = prevIds.length === 0;
+
+      const navGrid = document.getElementById("nav-grid");
+      navGrid.innerHTML = "";
+
+      session.indices.forEach((qIdx, pos) => {
+        const qObj = QUESTIONS[qIdx];
+        const rec = session.answers[qObj.id];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-item";
+        btn.textContent = qObj.id;
+        btn.title = `Question #${qObj.id}`;
+
+        if (pos === session.currentIdx) {
+          btn.classList.add("current");
+        }
+        if (rec) {
+          btn.classList.add(rec.isCorrect ? "correct" : "wrong");
+        }
+
+        btn.addEventListener("click", () => {
+          session.currentIdx = pos;
+          closeMenuModal();
+          renderQuestion();
+        });
+
+        navGrid.appendChild(btn);
+      });
+
+      menuModal.classList.add("active");
+    }
+
+    function closeMenuModal() {
+      menuModal.classList.remove("active");
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS
+       ========================================================================== */
+    optionButtons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-index"));
+        if (!session.locked) {
+          selectAnswer(idx);
+        } else {
+          advanceQuestion();
+        }
+      });
+    });
+
+    // Clicking anywhere on the question stage during feedback immediately advances
+    questionStage.addEventListener("click", () => {
+      if (session.locked) {
+        advanceQuestion();
+      }
+    });
+
+    // Header buttons
+    document.getElementById("btn-menu").addEventListener("click", openMenuModal);
+    document.getElementById("btn-finish").addEventListener("click", openFinishModal);
+
+    // Finish modal buttons
+    document.getElementById("btn-continue-quiz").addEventListener("click", closeFinishModal);
+    document.getElementById("btn-finish-now").addEventListener("click", finishSession);
+
+    // Results screen buttons
+    document.getElementById("btn-start-full-results").addEventListener("click", () => startFullQuiz(false));
+
+    // Menu modal buttons
+    document.getElementById("btn-close-menu").addEventListener("click", closeMenuModal);
+    document.getElementById("btn-menu-resume").addEventListener("click", closeMenuModal);
+    document.getElementById("btn-menu-finish").addEventListener("click", () => {
+      closeMenuModal();
+      openFinishModal();
+    });
+    document.getElementById("btn-menu-retry-prev").addEventListener("click", () => {
+      const prevIds = loadPrevMistakes();
+      if (prevIds.length > 0) {
+        startMistakesSession(prevIds);
+      }
+    });
+    document.getElementById("btn-menu-restart").addEventListener("click", () => startFullQuiz(false));
+    document.getElementById("btn-menu-shuffle").addEventListener("click", () => startFullQuiz(true));
+
+    // Keyboard shortcuts: 1-4 or A-D to select, Space/Enter to advance, Escape to toggle menu
+    window.addEventListener("keydown", (e) => {
+      const isAnyOverlayOpen =
+        finishModal.classList.contains("active") ||
+        resultsScreen.classList.contains("active") ||
+        menuModal.classList.contains("active");
+
+      if (e.key === "Escape") {
+        if (finishModal.classList.contains("active")) {
+          closeFinishModal();
+        } else if (menuModal.classList.contains("active")) {
+          closeMenuModal();
+        } else if (!resultsScreen.classList.contains("active")) {
+          openMenuModal();
+        }
+        return;
+      }
+
+      if (isAnyOverlayOpen) return;
+
+      const key = e.key.toLowerCase();
+      if (!session.locked) {
+        if (key === "1" || key === "a") selectAnswer(0);
+        else if (key === "2" || key === "b") selectAnswer(1);
+        else if (key === "3" || key === "c") selectAnswer(2);
+        else if (key === "4" || key === "d") selectAnswer(3);
+      } else if (key === " " || key === "enter") {
+        e.preventDefault();
+        advanceQuestion();
+      }
+    });
+
+    /* ==========================================================================
+       INITIALIZE
+       ========================================================================== */
+    renderQuestion();
+  </script>
+</body>
+</html>
